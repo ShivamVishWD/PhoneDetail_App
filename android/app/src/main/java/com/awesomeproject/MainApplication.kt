@@ -9,6 +9,11 @@ import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
+import com.ianlin.RNCarrierInfo.RNCarrierInfoPackage
+import com.awesomeproject.callmodule.CallStatePackage
+import com.awesomeproject.siminfo.SimInfoPackage
+import com.awesomeproject.installedapps.InstalledAppsPackage
+import com.awesomeproject.screenstate.ScreenStatePackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -17,7 +22,11 @@ class MainApplication : Application(), ReactApplication {
         override fun getPackages(): List<ReactPackage> =
             PackageList(this).packages.apply {
               // Packages that cannot be autolinked yet can be added manually here, for example:
-              // add(MyReactNativePackage())
+              add(RNCarrierInfoPackage())
+              add(CallStatePackage())
+              add(SimInfoPackage())
+              add(InstalledAppsPackage())
+              add(ScreenStatePackage())
             }
 
         override fun getJSMainModuleName(): String = "index"
