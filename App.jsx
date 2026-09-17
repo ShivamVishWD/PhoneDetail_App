@@ -9,7 +9,6 @@ import {
   NativeEventEmitter,
   NativeModules,
   Platform,
-  Linking,
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import CarrierInfo from 'react-native-carrier-info';
@@ -24,8 +23,16 @@ const {
 } = NativeModules;
 
 // Event emitters
-const callStateEmitter = Platform.OS === 'android' ? new NativeEventEmitter(CallStateModule) : null;
-const screenStateEmitter = Platform.OS === 'android' ? new NativeEventEmitter(ScreenStateModule) : null;
+const callStateEmitter =
+  Platform.OS === 'android' && CallStateModule
+    ? new NativeEventEmitter(CallStateModule)
+    : null;
+
+const screenStateEmitter =
+  Platform.OS === 'android' && ScreenStateModule
+    ? new NativeEventEmitter(ScreenStateModule)
+    : null;
+
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -68,10 +75,11 @@ function App() {
   useEffect(() => {
     if (Platform.OS === 'android') {
       (async () => {
-        const granted = await OverlayPermissionModule.requestOverlayPermission();
-        console.log('Overlay permission granted?', granted);
-        if (!granted) {
-          Linking.openSettings();
+        if (OverlayPermissionModule?.requestOverlayPermission) {
+          const granted = await OverlayPermissionModule.requestOverlayPermission();
+          console.log('Overlay permission granted?', granted);
+        } else {
+          console.warn('OverlayPermissionModule not available');
         }
       })();
     }
@@ -107,16 +115,16 @@ function App() {
       }
 
       const subRinging = callStateEmitter.addListener('CallRinging', number =>
-        console.log('📞 Incoming call from:', number),
+        console.log('Incoming call from:', number),
       );
       const subConnected = callStateEmitter.addListener('CallConnected', number =>
-        console.log('✅ Call connected with:', number),
+        console.log('Call connected with:', number),
       );
       const subDisconnected = callStateEmitter.addListener('CallDisconnected', number =>
-        console.log('❌ Call ended with:', number),
+        console.log('Call ended with:', number),
       );
       const subOutgoing = callStateEmitter.addListener('OutgoingCallStarted', number =>
-        console.log('📤 Outgoing call to:', number),
+        console.log('Outgoing call to:', number),
       );
 
       try {
